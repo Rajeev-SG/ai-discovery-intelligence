@@ -12,6 +12,10 @@ permissions:
   contents: read
 
 # Uses Playwright webServer config for e2e (no manual npm start or curl loop).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   observation-plane:
     name: observation-plane (typecheck, unit, build, e2e)
@@ -30,8 +34,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-          cache-dependency-path: web/package-lock.json
+      - name: Restore npm cache
+        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+        uses: actions/cache@v4
+        with:
+          path: ~/.npm
+          key: ${{ runner.os }}-npm-${{ hashFiles('web/package-lock.json') }}
+          restore-keys: ${{ runner.os }}-npm-
 
       - name: Install
         run: npm ci
