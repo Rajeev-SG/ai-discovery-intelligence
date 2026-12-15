@@ -12,6 +12,10 @@ permissions:
   contents: read
 
 # Uses Playwright webServer config for e2e (no manual npm start or curl loop).
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   observation-plane:
     name: observation-plane (typecheck, unit, build, e2e)
