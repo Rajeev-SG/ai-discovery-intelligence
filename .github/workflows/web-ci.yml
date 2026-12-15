@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ["web/**", ".github/workflows/web-ci.yml"]
   pull_request:
-    paths: ["web/**", ".github/workflows/web-ci.yml"]
+    paths: ["web/**", "pyproject.toml", ".github/workflows/web-ci.yml"]
   workflow_dispatch:
 
 permissions:
@@ -14,12 +14,13 @@ permissions:
 # Uses Playwright webServer config for e2e (no manual npm start or curl loop).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   observation-plane:
     name: observation-plane (typecheck, unit, build, e2e)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     # Recorded-fixture mode: the evidence drill-down e2e runs structurally
     # against recorded data instead of silently skipping when no live API is
     # configured. Set EVIDENCE_API_URL to point the same suite at the real API.
@@ -33,17 +34,39 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
-      - name: Restore npm cache
-        if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+          node-version: 22.12.0
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Restore node_modules
+        id: node-modules-cache
         uses: actions/cache@v4
         with:
-          path: ~/.npm
-          key: ${{ runner.os }}-npm-${{ hashFiles('web/package-lock.json') }}
-          restore-keys: ${{ runner.os }}-npm-
+          path: web/node_modules
+          key: ${{ runner.os }}-node22.12.0-npm-${{ hashFiles('web/package-lock.json') }}
 
       - name: Install
+        if: steps.node-modules-cache.outputs.cache-hit != 'true'
         run: npm ci
+
+      - name: Restore Python validation virtualenv
+        id: python-cache
+        working-directory: .
+        uses: actions/cache@v4
+        with:
+          path: .ci-venv
+          key: ${{ runner.os }}-py312-web-checks-${{ hashFiles('pyproject.toml') }}
+
+      - name: Create Python validation virtualenv
+        if: steps.python-cache.outputs.cache-hit != 'true'
+        working-directory: .
+        run: |
+          python3 -m venv .ci-venv
+          .ci-venv/bin/pip install --quiet "PyYAML>=6,<7" "pydantic>=2.9,<3"
+
+      - name: Put validation virtualenv on PATH
+        working-directory: .
+        run: echo "$GITHUB_WORKSPACE/.ci-venv/bin" >> "$GITHUB_PATH"
 
       - name: Typecheck
         run: npm run typecheck
@@ -56,9 +79,7 @@ jobs:
 
       - name: Registry invariants (python scaffold validator)
         working-directory: .
-        run: |
-          python -m pip install --quiet "PyYAML>=6,<7"
-          python scripts/validate_scaffold.py
+        run: python scripts/validate_scaffold.py
 
       - name: Vendored registry is current
         working-directory: .
@@ -69,11 +90,19 @@ jobs:
       - name: Vendored POV artifact is current
         working-directory: .
         run: |
-          python -m pip install --quiet "PyYAML>=6,<7" "pydantic>=2.9,<3"
           python scripts/build_web_pov.py
           git diff --exit-code web/lib/generated-pov.json
 
+      - name: Restore Playwright Chromium
+        id: playwright-cache
+        working-directory: .
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-1.63.0-${{ hashFiles('web/package-lock.json') }}
+
       - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
         run: npx playwright install --with-deps chromium
 
       - name: End-to-end product proof
@@ -106,6 +135,7 @@ jobs:
 
       - name: Upload proof screenshots
         if: always()
+        working-directory: .
         uses: actions/upload-artifact@v4
         with:
           name: observation-plane-proof

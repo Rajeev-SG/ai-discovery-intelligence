@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths: ["src/**", "scripts/**", "proof/**", "db/**", "tests/**", "deploy/**", "pov/**", "config/**", ".github/workflows/claim-ledger-ci.yml"]
   pull_request:
-    paths: ["src/**", "scripts/**", "proof/**", "db/**", "tests/**", "deploy/**", "pov/**", "config/**"]
+    paths: ["src/**", "scripts/**", "proof/**", "db/**", "tests/**", "deploy/**", "pov/**", "config/**", ".github/workflows/claim-ledger-ci.yml"]
   workflow_dispatch:
 
 permissions:
@@ -13,12 +13,13 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
     name: claim-ledger (extraction, integrity, tests, lint)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     services:
       postgres:
         image: postgres:17-alpine
@@ -39,8 +40,18 @@ jobs:
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.13"
+          enable-cache: true
+          cache-dependency-glob: "uv.lock"
+
+      - name: Restore uv virtualenv
+        id: venv-cache
+        uses: actions/cache@v4
+        with:
+          path: .venv
+          key: ${{ runner.os }}-uv-py3.13-${{ hashFiles('uv.lock') }}
 
       - name: Install dependencies
+        if: steps.venv-cache.outputs.cache-hit != 'true'
         run: uv sync --all-extras
 
       - name: Evidence-integrity scorecard (issue #29)
