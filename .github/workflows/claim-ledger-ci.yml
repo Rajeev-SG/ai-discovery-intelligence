@@ -2,7 +2,7 @@ name: claim-ledger-ci
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
     paths: ["src/**", "scripts/**", "proof/**", "db/**", "tests/**", "deploy/**", "pov/**", "config/**", ".github/workflows/claim-ledger-ci.yml"]
   pull_request:
     paths: ["src/**", "scripts/**", "proof/**", "db/**", "tests/**", "deploy/**", "pov/**", "config/**"]
