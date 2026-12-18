@@ -2,7 +2,7 @@ name: web-ci
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
     paths: ["web/**", ".github/workflows/web-ci.yml"]
   pull_request:
     paths: ["web/**", ".github/workflows/web-ci.yml"]
@@ -14,7 +14,8 @@ permissions:
 # Uses Playwright webServer config for e2e (no manual npm start or curl loop).
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Cancel superseded runs on branches and PRs; never cancel a run on the default branch.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   observation-plane:
