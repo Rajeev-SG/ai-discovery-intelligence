@@ -2,10 +2,10 @@ name: claim-ledger-ci
 
 on:
   push:
-    branches: ["**"]
+    branches: [main]
     paths: ["src/**", "scripts/**", "proof/**", "db/**", "tests/**", "deploy/**", "pov/**", "config/**", ".github/workflows/claim-ledger-ci.yml"]
   pull_request:
-    paths: ["src/**", "scripts/**", "proof/**", "db/**", "tests/**", "deploy/**", "pov/**", "config/**"]
+    paths: ["src/**", "scripts/**", "proof/**", "db/**", "tests/**", "deploy/**", "pov/**", "config/**", ".github/workflows/claim-ledger-ci.yml"]
   workflow_dispatch:
 
 permissions:
@@ -13,7 +13,8 @@ permissions:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Cancel superseded runs on branches and PRs; never cancel a run on the default branch.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   build:
@@ -38,6 +39,7 @@ jobs:
 
       - uses: astral-sh/setup-uv@v5
         with:
+          enable-cache: true
           python-version: "3.13"
 
       - name: Install dependencies
