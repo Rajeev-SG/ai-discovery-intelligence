@@ -31,7 +31,7 @@ changes:
 sources:
   - title: "DeepSeek — Consumer Chat example and search modes"
     url: https://api-docs.deepseek.com/guides/build_a_chatbot/
-    checked: 2026-11-17
+    checked: 2026-12-20
   - title: "DeepSeek — The full DeepSeek App experience"
     url: https://api-docs.deepseek.com/news/news261113/
-    checked: 2026-11-17
+    checked: 2026-12-20
