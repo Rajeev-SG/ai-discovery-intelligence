@@ -134,6 +134,11 @@ test("one attempted page rejected out of two is not a fault", () => {
   assert.match(outcome.line, /^adi-writer OK: 1 changed, 1 held \(1 rejected by the gates\), 0 failed\.$/);
 });
 
+test("the only attempted page being rejected is not a fault", () => {
+  const outcome = runOutcome({ attempts: 1, rejected: 1, changed: [], held: ["a — rejected"], failures: [] });
+  assert.equal(outcome.failed, false);
+});
+
 test("every attempted page rejected is a fault and the result line names it", () => {
   const outcome = runOutcome({
     attempts: 2, rejected: 2, changed: [], held: ["a — rejected", "b — rejected"], failures: [],

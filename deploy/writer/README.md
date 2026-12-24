@@ -30,6 +30,7 @@ adi-writer.service (root, oneshot)
 | `writer-gates.mjs` | YAML schema, URLs, attribution, banned words, length budgets |
 | `writer-outcome.mjs` | Exit decision and the one-line result (faults vs held pages) |
 | `writer.test.mjs` | Offline tests for the gates, ordering and outcome (`make review`) |
+| `writer-run.test.mjs` | Whole runs of the orchestrator against `writer-fakes.mjs` |
 | `writer-evidence.sql` | One consistent read-only ledger snapshot |
 | `adi-writer.service` / `.timer` | Sunday 02:00 UTC, `OnFailure=adi-alert@` |
 | `deploy.sh` | Install runner, pinned CLI, checkout and units |
@@ -112,9 +113,12 @@ It names each fault.
 
 A run fails, exits non-zero and triggers `OnFailure=adi-alert@adi-writer.service`
 (which appends to `/var/lib/ai-discovery/status/failures.log`) only for a fault:
-the database, GitHub or Claude could not be used, the summary could not be
-posted, or every page that reached Claude was rejected. One page rejected by
-the gates is a held result in the summary and does not fail the run.
+the database, GitHub, Claude or a source lookup could not be used; a published
+guide fails the gates; a surface's evidence is too large to send; one of the
+writer's own open PRs has failed checks; the summary could not be posted; or two
+or more pages reached Claude and every one was rejected. A page rejected by the
+gates, including a source that answers with an error status, is otherwise a held
+result in the summary and does not fail the run.
 
 To review without a model or network: `make review` from the repository root.
 

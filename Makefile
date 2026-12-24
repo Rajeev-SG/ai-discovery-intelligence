@@ -9,4 +9,4 @@ writer-review:
 	node --check deploy/writer/writer-gates.mjs
 	node --check deploy/writer/writer-changes.mjs
 	node --check deploy/writer/writer-outcome.mjs
-	node --test deploy/writer/writer.test.mjs
+	node --test deploy/writer/*.test.mjs

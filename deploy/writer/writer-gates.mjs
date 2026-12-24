@@ -139,3 +139,14 @@ export function validateGuide(guide, previous, verified, allowed, requiredRechec
       `new or changed statement requires freshly checked attribution at ${path}`);
   }
 }
+
+// The repository's own published guide must pass the same gates. If it does
+// not, that is a fault in the repository, not a refused proposal.
+export function checkPublished(guide, today) {
+  try {
+    const urls = new Set(guide.sources.map(({ url }) => url));
+    validateGuide(guide, guide, new Set(), urls, new Set(), today);
+  } catch (error) {
+    throw new Error(`published guide fails the gates: ${error.message}`);
+  }
+}

@@ -39,7 +39,8 @@ The YAML keeps its existing fields. Add or update the top-level `attributions`
 mapping with an array of source URLs for every new or changed statement.
 A dated change has three statements, its date, its change and its reason, so
 attribute `changes.N.date`, `changes.N.change` and `changes.N.why` each time a
-change row is new or moves to another index. Use zero-based dotted field paths,
+change row is new or moves to another index. A moved row counts as changed at
+its new index, so fetch its sources again and date them today. Use zero-based dotted field paths,
 for example `summary`, `actions.0.description`, `mechanics.2.crawlers.0.blocked`,
 `changes.0.date` or `changes.0.why`.
 Preserve attributions for unchanged statements and keep them aligned if rows

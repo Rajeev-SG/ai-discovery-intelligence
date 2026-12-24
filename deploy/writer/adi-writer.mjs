@@ -14,7 +14,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { orderSurfaces, planGuide } from "./writer-changes.mjs";
-import { PageRejected, sourceReachability, sourceUrl, validateGuide } from "./writer-gates.mjs";
+import { checkPublished, PageRejected, sourceReachability, sourceUrl, validateGuide } from "./writer-gates.mjs";
 import { runOutcome } from "./writer-outcome.mjs";
 
 const root = "/opt/adi-writer";
@@ -132,10 +132,10 @@ async function checkLink(value) {
     const [status, redirect] = stdout.split("\n");
     const reachability = sourceReachability(url.hostname, status);
     if (reachability) return reachability;
-    if (!/^3\d\d$/.test(status) || !redirect) throw new Error(`source returned HTTP ${status}`);
+    if (!/^3\d\d$/.test(status) || !redirect) throw new PageRejected(`source returned HTTP ${status}`);
     value = redirect;
   }
-  throw new Error("too many source redirects");
+  throw new PageRejected("too many source redirects");
 }
 
 // One isolated, unprivileged Claude Code process. The subscription credential
@@ -308,8 +308,9 @@ function reconcile(slug, pending, state, notes, reviewBrief) {
   if (pr.state === "OPEN") {
     const { webPass, failed } = webChecks(pr);
     if (failed) {
-      // A red check on the writer's own PR holds that page; it does not fault the run.
-      notes.held.push(`${slug} — GitHub checks failed, not merging (${pr.url}).`);
+      // A fault, not a held page: the PR cannot merge and its page is not
+      // refreshed again until someone fixes or closes it.
+      notes.failures.push(`${slug} — GitHub checks failed (${pr.url}).`);
       return;
     }
     const mergeable = webPass && !pending.reviewOnly && !pr.isDraft && pr.baseRefName === "main"
@@ -483,6 +484,7 @@ async function updateGuides(notes) {
       const since = done?.head === head ? done.through : edited;
       const plan = planGuide(slug, previous, since, data, now);
       if (!plan) continue;
+      if (exists) checkPublished(previous, today);
       const fingerprint = createHash("sha256").update(JSON.stringify([head, plan.evidence, [...plan.recheck]])).digest("hex");
       if (fingerprint === state.declined[slug]) continue;
       if (notes.calls >= maxCalls) {
@@ -510,7 +512,7 @@ async function updateGuides(notes) {
         registry: entry && { name: entry.name, vendor: entry.vendor, regions: entry.regions },
         allowedSourceURLs: [...allowed], recheck: [...plan.recheck], evidence: plan.evidence,
       });
-      if (payload.length > 90_000) throw new PageRejected("evidence exceeds bounded prompt size");
+      if (payload.length > 90_000) throw new Error("evidence exceeds bounded prompt size");
       state.attempted[slug] = now;
       saveState(state);
       notes.calls += 1;
@@ -554,7 +556,9 @@ async function updateGuides(notes) {
         try {
           await checkLink(url);
         } catch (error) {
-          throw new PageRejected(`source ${sourceUrl(url).hostname}: ${error.message}`);
+          // The site's answer refuses the page. A lookup, curl or tool error is a fault.
+          const Kind = error instanceof PageRejected ? PageRejected : Error;
+          throw new Kind(`source ${sourceUrl(url).hostname}: ${error.message}`);
         }
       }
       openPR(slug, proposal.yaml, comingSoon, !previous ? "promotion from Coming soon" : "",
@@ -644,8 +648,18 @@ async function main() {
   const body = lines.join("\n");
   // Print before posting, so the journal keeps the result even if the summary post fails.
   console.log(body);
+  let comment;
+  try {
+    comment = gh(["issue", "comment", String(summaryIssue), "--repo", repo, "--body-file", "-"], { input: body });
+  } catch (error) {
+    // attempts: 0 because the every-page-rejected fault is already listed.
+    console.error(runOutcome({
+      ...notes, attempts: 0, failures: [...notes.failures, `summary not posted: ${error.message}`],
+    }).line);
+    process.exitCode = 1;
+    return;
+  }
   (outcome.failed ? console.error : console.log)(outcome.line);
-  const comment = gh(["issue", "comment", String(summaryIssue), "--repo", repo, "--body-file", "-"], { input: body });
   console.log(comment.stdout.trim());
   if (outcome.failed) process.exitCode = 1;
 }
