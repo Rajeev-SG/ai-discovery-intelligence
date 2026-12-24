@@ -1,0 +1,31 @@
+name: writer-ci
+
+on:
+  push:
+    branches: [main]
+    paths: ["deploy/writer/**", "docs/WRITER_*.md", "Makefile", ".github/workflows/writer-ci.yml"]
+  pull_request:
+    paths: ["deploy/writer/**", "docs/WRITER_*.md", "Makefile", ".github/workflows/writer-ci.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  # Cancel superseded runs on branches and PRs; never cancel a run on the default branch.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  writer:
+    name: writer (offline gate and outcome tests)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Review command
+        run: make review

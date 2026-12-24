@@ -16,6 +16,13 @@ function captureKey(value) {
   return url.href;
 }
 
+// Least recently attempted surfaces first. Only a surface that got a model call
+// is stamped, so one deferred by the call cap keeps its older stamp and comes
+// first on the next run. Nothing is starved while the cap stays below the count.
+export function orderSurfaces(slugs, attempted) {
+  return [...slugs].sort((a, b) => (attempted[a] ?? 0) - (attempted[b] ?? 0) || a.localeCompare(b));
+}
+
 export function planGuide(slug, guide, since, data, now) {
   const ids = slug === "google-ai-search" ? ["google-ai-mode", "google-ai-overviews"] : [slug];
   const relevant = (row) => ids.some((id) => row.surfaces.includes(id));

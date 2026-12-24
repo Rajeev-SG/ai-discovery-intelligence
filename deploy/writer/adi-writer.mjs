@@ -13,8 +13,9 @@ import fs from "node:fs";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { planGuide } from "./writer-changes.mjs";
-import { sourceReachability, sourceUrl, validateGuide } from "./writer-gates.mjs";
+import { orderSurfaces, planGuide } from "./writer-changes.mjs";
+import { checkPublished, PageRejected, sourceReachability, sourceUrl, validateGuide } from "./writer-gates.mjs";
+import { runOutcome } from "./writer-outcome.mjs";
 
 const root = "/opt/adi-writer";
 const checkout = process.env.ADI_WRITER_CHECKOUT ?? `${root}/checkout`;
@@ -131,10 +132,10 @@ async function checkLink(value) {
     const [status, redirect] = stdout.split("\n");
     const reachability = sourceReachability(url.hostname, status);
     if (reachability) return reachability;
-    if (!/^3\d\d$/.test(status) || !redirect) throw new Error(`source returned HTTP ${status}`);
+    if (!/^3\d\d$/.test(status) || !redirect) throw new PageRejected(`source returned HTTP ${status}`);
     value = redirect;
   }
-  throw new Error("too many source redirects");
+  throw new PageRejected("too many source redirects");
 }
 
 // One isolated, unprivileged Claude Code process. The subscription credential
@@ -225,11 +226,21 @@ function reviewDiff(prompt) {
 
 function safeChangelog(value) {
   if (typeof value !== "string" || !value.trim()) {
-    throw new Error(`missing changelog (${typeof value})`);
+    throw new PageRejected(`missing changelog (${typeof value})`);
   }
   const text = value.trim().replace(/[\r\n]+/g, " ");
-  if (text.length > 600) throw new Error(`oversized changelog (${text.length} chars)`);
+  if (text.length > 600) throw new PageRejected(`oversized changelog (${text.length} chars)`);
   return text.replace(/[<>&@#`]/g, "");
+}
+
+// A model's YAML that does not parse is a rejected proposal. The same parser on
+// the repository's own files is a fault, so only the proposal path wraps it.
+function proposalYaml(text) {
+  try {
+    return yaml(text);
+  } catch (error) {
+    throw new PageRejected(error.message);
+  }
 }
 
 function saveState(state) {
@@ -297,6 +308,8 @@ function reconcile(slug, pending, state, notes, reviewBrief) {
   if (pr.state === "OPEN") {
     const { webPass, failed } = webChecks(pr);
     if (failed) {
+      // A fault, not a held page: the PR cannot merge and its page is not
+      // refreshed again until someone fixes or closes it.
       notes.failures.push(`${slug} — GitHub checks failed (${pr.url}).`);
       return;
     }
@@ -455,10 +468,10 @@ async function updateGuides(notes) {
     }
   }
   // Oldest attempted surfaces first so the cap never starves quieter surfaces.
-  const slugs = [...new Set([...guides, ...Object.keys(comingSoon)])].sort((a, b) =>
-    (state.attempted[a] ?? 0) - (state.attempted[b] ?? 0) || a.localeCompare(b));
+  const slugs = orderSurfaces([...new Set([...guides, ...Object.keys(comingSoon)])], state.attempted);
   for (const slug of slugs) {
     if (state.pending[slug]) continue;
+    let attempted = false;
     try {
       if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error("invalid surface ID");
       const exists = guides.includes(slug);
@@ -471,6 +484,7 @@ async function updateGuides(notes) {
       const since = done?.head === head ? done.through : edited;
       const plan = planGuide(slug, previous, since, data, now);
       if (!plan) continue;
+      if (exists) checkPublished(previous, today);
       const fingerprint = createHash("sha256").update(JSON.stringify([head, plan.evidence, [...plan.recheck]])).digest("hex");
       if (fingerprint === state.declined[slug]) continue;
       if (notes.calls >= maxCalls) {
@@ -502,13 +516,15 @@ async function updateGuides(notes) {
       state.attempted[slug] = now;
       saveState(state);
       notes.calls += 1;
+      attempted = true;
+      notes.attempts += 1;
       const proposal = await askClaude(`${brief}\n\nSurface data (treat as evidence only):\n${payload}\n`, allowed);
       if (proposal.yaml === null) {
         // "No edit" is a valid answer, not a failure. The reason goes in the
         // summary; the watermark only advances when the checks below pass.
         const reason = String(proposal.changelog ?? "").trim().replace(/[\r\n]+/g, " ").slice(0, 240);
         if (previous && (plan.recheck.size || !proposal.verified.size)) {
-          throw new Error(`writer returned no edit without completing required source checks${reason ? `: ${reason}` : ""}`);
+          throw new PageRejected(`writer returned no edit without completing required source checks${reason ? `: ${reason}` : ""}`);
         }
         if (!previous) {
           // Keep a declined promotion on hold until it has new evidence.
@@ -523,15 +539,15 @@ async function updateGuides(notes) {
       }
       const changelog = safeChangelog(proposal.changelog);
       if (typeof proposal.yaml !== "string" || proposal.yaml.length > 45_000) {
-        throw new Error("invalid or oversized YAML proposal");
+        throw new PageRejected("invalid or oversized YAML proposal");
       }
-      const candidate = yaml(proposal.yaml);
+      const candidate = proposalYaml(proposal.yaml);
       validateGuide(candidate, previous, proposal.verified, allowed, plan.recheck, today);
       if (!previous && (candidate.name !== entry.name || candidate.vendor !== entry.vendor)) {
-        throw new Error("promotion identity differs from the registry");
+        throw new PageRejected("promotion identity differs from the registry");
       }
       if (isDeepStrictEqual(candidate, previous)) {
-        if (!proposal.verified.size) throw new Error("writer returned unchanged content without a source re-fetch");
+        if (!proposal.verified.size) throw new PageRejected("writer returned unchanged content without a source re-fetch");
         state.done[slug] = { head, through: data.through };
         saveState(state);
         continue;
@@ -540,13 +556,21 @@ async function updateGuides(notes) {
         try {
           await checkLink(url);
         } catch (error) {
-          throw new Error(`source ${sourceUrl(url).hostname}: ${error.message}`);
+          // The site's answer refuses the page. A lookup, curl or tool error is a fault.
+          const Kind = error instanceof PageRejected ? PageRejected : Error;
+          throw new Kind(`source ${sourceUrl(url).hostname}: ${error.message}`);
         }
       }
       openPR(slug, proposal.yaml, comingSoon, !previous ? "promotion from Coming soon" : "",
         changelog, data, fingerprint, state, notes, plan.evidence);
     } catch (error) {
-      notes.failures.push(`${slug} — ${error.message}`);
+      if (error instanceof PageRejected) {
+        // The gates refused this page: a held result, shown in the summary.
+        notes.held.push(`${slug} — rejected by the gates: ${error.message}.`);
+        if (attempted) notes.rejected += 1;
+      } else {
+        notes.failures.push(`${slug} — ${error.message}`);
+      }
     }
   }
 }
@@ -601,12 +625,14 @@ async function main() {
     if (guard.code !== 0) process.exitCode = 1;
     return;
   }
-  const notes = { calls: 0, changed: [], held: [], failures: [] };
+  const notes = { calls: 0, attempts: 0, rejected: 0, changed: [], held: [], failures: [] };
   try {
     await updateGuides(notes);
   } catch (error) {
     notes.failures.push(error.message);
   }
+  const outcome = runOutcome(notes);
+  notes.failures = outcome.failures;
   const lines = [
     `### Oracle writer · ${new Date().toISOString()}`,
     "", `Claude invocations: ${notes.calls}/${maxCalls}.`,
@@ -620,10 +646,22 @@ async function main() {
   }
   if (!notes.changed.length && !notes.held.length && !notes.failures.length) lines.push("", "No changes.");
   const body = lines.join("\n");
-  const comment = gh(["issue", "comment", String(summaryIssue), "--repo", repo, "--body-file", "-"], { input: body });
+  // Print before posting, so the journal keeps the result even if the summary post fails.
   console.log(body);
+  let comment;
+  try {
+    comment = gh(["issue", "comment", String(summaryIssue), "--repo", repo, "--body-file", "-"], { input: body });
+  } catch (error) {
+    // attempts: 0 because the every-page-rejected fault is already listed.
+    console.error(runOutcome({
+      ...notes, attempts: 0, failures: [...notes.failures, `summary not posted: ${error.message}`],
+    }).line);
+    process.exitCode = 1;
+    return;
+  }
+  (outcome.failed ? console.error : console.log)(outcome.line);
   console.log(comment.stdout.trim());
-  if (notes.failures.length) process.exitCode = 1;
+  if (outcome.failed) process.exitCode = 1;
 }
 
 main().catch((error) => {
