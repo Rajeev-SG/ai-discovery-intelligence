@@ -4,7 +4,7 @@ region: "global"
 summary: "DeepSeek Chat can search the web, open pages and link to citations. Its search and deep-thinking search give brand teams two ways to check what evidence supports an answer."
 actions:
   - title: "Check the answer with web search enabled"
-    description: "Ask a product comparison that depends on current facts and enable Search. Open the citation attached to the claim you want to verify."
+    description: "Ask a product comparison that depends on current facts, with web search turned on. Open the citation attached to the claim you want to verify."
   - title: "Repeat the same question with deep thinking and search"
     description: "Check the pages opened in the multistep search and compare them with the final citations. Record differences in sources across the two modes."
   - title: "Send the exact product or support URL"
