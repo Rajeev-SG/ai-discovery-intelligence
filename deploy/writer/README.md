@@ -26,8 +26,10 @@ adi-writer.service (root, oneshot)
 | File | Role |
 | --- | --- |
 | `adi-writer.mjs` | Orchestrator: preconditions, calls, PRs, guard, weekly summary |
-| `writer-changes.mjs` | Deterministic change detection and promotion threshold |
+| `writer-changes.mjs` | Deterministic change detection, promotion threshold, surface order |
 | `writer-gates.mjs` | YAML schema, URLs, attribution, banned words, length budgets |
+| `writer-outcome.mjs` | Exit decision and the one-line result (faults vs held pages) |
+| `writer.test.mjs` | Offline tests for the gates, ordering and outcome (`make review`) |
 | `writer-evidence.sql` | One consistent read-only ledger snapshot |
 | `adi-writer.service` / `.timer` | Sunday 02:00 UTC, `OnFailure=adi-alert@` |
 | `deploy.sh` | Install runner, pinned CLI, checkout and units |
@@ -103,8 +105,18 @@ cat /var/lib/adi-writer/progress.json        # per-surface write/pending state
 runs; `sudo systemctl stop adi-writer.service` also cuts a run in flight, and
 no partial content is left because the checkout is reset on the next run).
 
-Failures exit non-zero, so `OnFailure=adi-alert@adi-writer.service` appends to
-`/var/lib/ai-discovery/status/failures.log`.
+Every run ends with one result line, on stdout (or stderr when it failed) and in
+the summary comment, for example
+`adi-writer FAILED: 0 changed, 6 held (6 rejected by the gates), 1 failed: ...`.
+It names each fault.
+
+A run fails, exits non-zero and triggers `OnFailure=adi-alert@adi-writer.service`
+(which appends to `/var/lib/ai-discovery/status/failures.log`) only for a fault:
+the database, GitHub or Claude could not be used, the summary could not be
+posted, or every page that reached Claude was rejected. One page rejected by
+the gates is a held result in the summary and does not fail the run.
+
+To review without a model or network: `make review` from the repository root.
 
 ## Install
 

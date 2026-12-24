@@ -7,8 +7,12 @@ const mechanicLabels = [
   "Shopping", "Ads", "Measurement",
 ];
 
+// A proposal the gates refuse. It holds that one page for the owner; it is not
+// a fault in the run, so the run still succeeds.
+export class PageRejected extends Error {}
+
 function requireGate(pass, reason) {
-  if (!pass) throw new Error(reason);
+  if (!pass) throw new PageRejected(reason);
 }
 
 function keys(object, required, optional = []) {
@@ -18,7 +22,12 @@ function keys(object, required, optional = []) {
 }
 
 export function sourceUrl(value) {
-  const url = new URL(value);
+  let url;
+  try {
+    url = new URL(value);
+  } catch {
+    throw new PageRejected("source URL must be public HTTPS");
+  }
   requireGate(url.protocol === "https:" && !url.port && !url.username && !url.password
     && /^(?:[a-z0-9-]+\.)+[a-z][a-z0-9-]+$/.test(url.hostname)
     && value === value.trim() && !url.hash, "source URL must be public HTTPS");
