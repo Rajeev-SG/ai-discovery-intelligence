@@ -1,14 +1,14 @@
 name: "Perplexity"
 vendor: "Perplexity"
 region: "global"
-summary: "Perplexity searches the web and links to citations in its answers. Its Instant Buy flow lets US shoppers buy from compatible merchants inside Perplexity."
+summary: "Perplexity searches the web and links to citations in its answers. It has removed its Instant Buy checkout."
 actions:
   - title: "Allow the search crawler in robots.txt and at your firewall"
     description: "Check that PerplexityBot can reach your public pages. Use Perplexity’s current published IP ranges in your web application firewall if it blocks the crawler."
   - title: "Check which source supports a brand claim"
     description: "Open the citation next to the relevant sentence. Record the exact page supplying the claim, including independent publishers or retailers, so the team knows where a correction belongs."
-  - title: "Check whether your US product card offers Instant Buy"
-    description: "Search for a product you sell, open its card and check the merchant, price and checkout option. For Instant Buy, the merchant receives the order and handles fulfilment."
+  - title: "Take Instant Buy out of your shopping plans"
+    description: "Perplexity has removed Instant Buy checkout. Ask about a product you sell, check the price and availability given, and open the cited pages to confirm them."
 mechanics:
   - label: "When it searches"
     description: "Perplexity gathers web information automatically and can fetch a page in response to a user request."
@@ -25,22 +25,37 @@ mechanics:
   - label: "Keeping a page out"
     description: "Use robots.txt to restrict PerplexityBot. Perplexity-User generally ignores robots.txt during user-requested fetches."
   - label: "Shopping"
-    description: "In the US, eligible products from compatible merchants can be purchased through Instant Buy. Perplexity sends the order and payment to the merchant for fulfilment."
+    description: "Perplexity says Instant Buy is no longer available and that it has removed the checkout."
   - label: "Ads"
     undocumented: true
   - label: "Measurement"
     undocumented: true
 changes:
-  - date: "Oct 2026"
-    change: "Perplexity updated its US Instant Buy guidance for checkout with compatible merchants."
-    why: "Retailers can check which cards offer checkout and prepare support teams for orders placed in Perplexity."
+  - date: "As of Dec 2026"
+    change: "Perplexity’s help page says Instant Buy is no longer available and the checkout has been removed."
+    why: "Retailers should not plan on orders from inside Perplexity and should update reporting that expected them."
 sources:
   - title: "Perplexity Docs — Search crawlers and official IP ranges"
     url: https://docs.perplexity.ai/docs/resources/perplexity-crawlers
-    checked: 2026-11-17
-  - title: "Perplexity Help — Instant Buy"
+    checked: 2026-12-27
+  - title: "Perplexity Help — Instant Buy removal"
     url: https://www.perplexity.ai/help-center/en/articles/10352906-what-is-instant-buy
-    checked: 2026-11-17
+    checked: 2026-12-27
   - title: "Perplexity — Publishers’ Program"
     url: https://www.perplexity.ai/en-GB/hub/blog/introducing-the-perplexity-publishers-program
-    checked: 2026-11-17
+    checked: 2026-12-27
+attributions:
+  summary:
+    - https://www.perplexity.ai/help-center/en/articles/10352906-what-is-instant-buy
+  actions.2.title:
+    - https://www.perplexity.ai/help-center/en/articles/10352906-what-is-instant-buy
+  actions.2.description:
+    - https://www.perplexity.ai/help-center/en/articles/10352906-what-is-instant-buy
+  mechanics.4.description:
+    - https://www.perplexity.ai/help-center/en/articles/10352906-what-is-instant-buy
+  changes.0.date:
+    - https://www.perplexity.ai/help-center/en/articles/10352906-what-is-instant-buy
+  changes.0.change:
+    - https://www.perplexity.ai/help-center/en/articles/10352906-what-is-instant-buy
+  changes.0.why:
+    - https://www.perplexity.ai/help-center/en/articles/10352906-what-is-instant-buy
