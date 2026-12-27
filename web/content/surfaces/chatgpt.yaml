@@ -14,18 +14,16 @@ actions:
     description: >-
       Apply through ChatGPT merchants. Shopify and Etsy catalogues are already connected.
       No fees; purchases complete on your own site.
-  - title: Measure it as its own channel
-    description: Links from ChatGPT search carry `utm_source=chatgpt.com`. Add it to your analytics channel grouping.
   - title: Test ChatGPT Ads if you can buy conversational intent
     description: >-
-      Ads appear below answers, labelled Sponsored, and OpenAI says they don’t influence the answer itself.
+      Ads appear below answers, clearly labelled, and OpenAI says they don’t influence the answer itself.
       Self-serve Ads Manager is in beta.
 mechanics:
   - label: When it searches
     undocumented: true
   - label: Where results come from
     description: >-
-      OpenAI’s own crawler (OAI-SearchBot) plus third-party search providers, which OpenAI doesn’t name.
+      OpenAI’s own crawler (OAI-SearchBot) plus third-party search providers.
       Some news publishers supply content directly through partnerships.
   - label: Crawlers
     crawlers:
@@ -43,8 +41,7 @@ mechanics:
         blocked: Only visits pages you submit as ads
   - label: Keeping a page out
     description: >-
-      A disallowed URL can still appear as a link and title if OpenAI learns of it elsewhere.
-      Use a `noindex` tag — and let the crawler fetch the page so it can see the tag.
+      Opting out of OAI-SearchBot keeps a site out of ChatGPT search answers, though it can still appear as a navigational link.
   - label: Shopping
     description: >-
       US only for now. Products come from merchant feeds or crawled pages; feeds give more control over how items appear.
@@ -55,9 +52,9 @@ mechanics:
       Expanded to dozens of countries during 2026 — OpenAI’s own posts give different counts (60+ and 89), so check your market.
   - label: Measurement
     description: >-
-      Referral links are tagged `utm_source=chatgpt.com`. Answers that mention you without a click are invisible to analytics.
+      Ads Manager (beta) covers ad reporting and conversion measurement. For unpaid search referrals: Not documented by OpenAI.
 changes:
-  - date: Late 2026
+  - date: Mar 2026
     change: Instant Checkout scaled back; merchant-owned checkout preferred.
     why: Feed quality now matters more than checkout integration.
   - date: "2026"
@@ -70,14 +67,20 @@ sources:
   - title: OpenAI — Overview of OpenAI crawlers
     url: https://developers.openai.com/api/docs/bots
     checked: 2026-12-27
-  - title: OpenAI Help — Publishers and developers FAQ
-    url: https://help.openai.com/en/articles/12627856
-    checked: 2026-11-17
+  - title: OpenAI — Introducing ChatGPT search
+    url: https://openai.com/index/introducing-chatgpt-search/
+    checked: 2026-12-27
+  - title: OpenAI Help — ChatGPT Ads FAQ for advertisers
+    url: https://help.openai.com/en/articles/20001220-chatgpt-ads-faq-for-advertisers
+    checked: 2026-12-27
+  - title: OpenAI — Powering product discovery in ChatGPT
+    url: https://openai.com/index/powering-product-discovery-in-chatgpt/
+    checked: 2026-12-27
   - title: OpenAI — ChatGPT merchants
     url: https://chatgpt.com/merchants/
     checked: 2026-12-27
-  - title: OpenAI Help — Ads in ChatGPT
-    url: https://help.openai.com/en/articles/20001047-ads-in-chatgpt
+  - title: OpenAI Help — Ads and privacy controls in ChatGPT
+    url: https://help.openai.com/en/articles/20001047-ads-and-privacy-controls-in-chatgpt
     checked: 2026-12-27
   - title: OpenAI — ChatGPT Ads expands to 26 new countries
     url: https://openai.com/index/chatgpt-ads-expands-26-new-countries/
