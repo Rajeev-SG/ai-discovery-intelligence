@@ -14,7 +14,7 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { orderSurfaces, planGuide } from "./writer-changes.mjs";
-import { checkPublished, PageRejected, sourceReachability, sourceUrl, validateGuide } from "./writer-gates.mjs";
+import { checkPublished, PageRejected, samePage, sourceReachability, sourceUrl, validateGuide } from "./writer-gates.mjs";
 import { runOutcome } from "./writer-outcome.mjs";
 
 const root = "/opt/adi-writer";
@@ -120,6 +120,7 @@ async function publicAddress(url) {
 }
 
 async function checkLink(value) {
+  const listed = value;
   for (let redirects = 0; redirects <= 5; redirects += 1) {
     const url = sourceUrl(value);
     const ip = await publicAddress(url);
@@ -131,7 +132,13 @@ async function checkLink(value) {
     ]);
     const [status, redirect] = stdout.split("\n");
     const reachability = sourceReachability(url.hostname, status);
-    if (reachability) return reachability;
+    if (reachability) {
+      // A source that has moved elsewhere was not re-checked, whatever it is dated.
+      if (!samePage(listed, url.href)) {
+        throw new PageRejected(`${listed} now redirects to a different page, ${url.href}`);
+      }
+      return reachability;
+    }
     if (!/^3\d\d$/.test(status) || !redirect) throw new PageRejected(`source returned HTTP ${status}`);
     value = redirect;
   }
