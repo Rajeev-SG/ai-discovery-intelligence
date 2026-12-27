@@ -3,17 +3,17 @@ vendor: "Moonshot AI"
 region: "global"
 summary: "Kimi can search for current information, cite sources, look for similar images and open a specific URL. Brand teams can use those modes to check text claims and how product imagery is identified."
 actions:
-  - title: "Turn on Web-Connected Search for current product claims"
-    description: "Use the globe toggle below the input. Ask about a recent product launch or change and open the references for the claim you want to check."
+  - title: "Keep Auto search on for current product claims"
+    description: "Open the + menu below the input and check that Auto search is selected, not Turn off search. Ask about a recent product launch or change and open the references for the claim you want to check."
   - title: "Check a product image with Image Search"
     description: "Upload your product image and ask Kimi to identify it and find its origin or similar images. Check which brands and sites appear in the results."
   - title: "Paste the exact page where the claim is documented"
     description: "Ask Kimi to read the specific product or policy URL. If an important detail only appears after the page loads, compare the answer with the visible page."
 mechanics:
   - label: "When it searches"
-    description: "With Web-Connected Search enabled, Kimi decides whether a question needs current retrieval. It can also use image search or open a URL supplied by the user."
+    description: "With Auto search on, the default, Kimi decides whether a question needs current retrieval. It can also use image search or open a URL supplied by the user."
   - label: "Where results come from"
-    description: "Moonshot describes using search engines and specialised databases, with reference links in search-based answers."
+    description: "Moonshot describes using 100+ vetted sources, including news, government, financial and academic sites, plus data plugins whose availability varies by region and plan. Search-based answers include reference links."
   - label: "Crawlers"
     undocumented: true
   - label: "Keeping a page out"
@@ -25,10 +25,34 @@ mechanics:
   - label: "Measurement"
     undocumented: true
 changes:
+  - date: "Dec 2026"
+    change: "Kimi's help page describes search under the + menu, with Auto search by default and 100+ vetted sources."
+    why: "Look for Auto search, not a globe toggle, when testing; check which data plugins your region and plan offer."
   - date: "Oct 2024"
     change: "Moonshot introduced Exploratory Search, combining real-time retrieval with longer question breakdowns and references."
     why: "Teams can follow the sources used to answer a multi-part product question."
 sources:
   - title: "Moonshot AI — Kimi Search Guide"
     url: https://www.kimi.com/en/help/features/search
-    checked: 2026-11-17
+    checked: 2026-12-27
+attributions:
+  actions.0.title:
+    - https://www.kimi.com/en/help/features/search
+  actions.0.description:
+    - https://www.kimi.com/en/help/features/search
+  mechanics.0.description:
+    - https://www.kimi.com/en/help/features/search
+  mechanics.1.description:
+    - https://www.kimi.com/en/help/features/search
+  changes.0.date:
+    - https://www.kimi.com/en/help/features/search
+  changes.0.change:
+    - https://www.kimi.com/en/help/features/search
+  changes.0.why:
+    - https://www.kimi.com/en/help/features/search
+  changes.1.date:
+    - https://www.kimi.com/en/help/features/search
+  changes.1.change:
+    - https://www.kimi.com/en/help/features/search
+  changes.1.why:
+    - https://www.kimi.com/en/help/features/search
