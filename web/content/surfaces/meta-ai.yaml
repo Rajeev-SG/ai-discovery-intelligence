@@ -25,6 +25,9 @@ mechanics:
   - label: "Measurement"
     undocumented: true
 changes:
+  - date: "Jul 2026"
+    change: "Meta added partners including News Corp, Le Figaro and Süddeutsche Zeitung to Meta AI's real-time news content."
+    why: "News answers can link to more publishers. Buyers with news-adjacent placements should check which partners cover their category."
   - date: "May 2026"
     change: "Meta added Marketplace and web products to Meta AI shopping mode and introduced browsing by brand handle."
     why: "Marketers can check two different paths into a product recommendation."
@@ -34,13 +37,32 @@ changes:
 sources:
   - title: "Meta — Search across Meta apps"
     url: https://about.fb.com/news/2024/04/meta-ai-assistant-built-with-llama-3/
-    checked: 2026-11-17
+    checked: 2026-12-27
   - title: "Meta — Muse Spark and shopping mode"
     url: https://about.fb.com/news/2026/04/introducing-muse-spark-meta-superintelligence-labs/
-    checked: 2026-11-17
+    checked: 2026-12-27
   - title: "Meta — Real-time news partnerships"
     url: https://about.fb.com/news/2025/12/bringing-more-real-time-news-and-content-to-meta-ai/
-    checked: 2026-11-17
+    checked: 2026-12-27
   - title: "Meta — AI interactions and ad recommendations"
     url: https://about.fb.com/news/2025/10/improving-your-recommendations-apps-ai-meta/
-    checked: 2026-11-17
+    checked: 2026-12-27
+attributions:
+  changes.0.date:
+    - https://about.fb.com/news/2025/12/bringing-more-real-time-news-and-content-to-meta-ai/
+  changes.0.change:
+    - https://about.fb.com/news/2025/12/bringing-more-real-time-news-and-content-to-meta-ai/
+  changes.0.why:
+    - https://about.fb.com/news/2025/12/bringing-more-real-time-news-and-content-to-meta-ai/
+  changes.1.date:
+    - https://about.fb.com/news/2026/04/introducing-muse-spark-meta-superintelligence-labs/
+  changes.1.change:
+    - https://about.fb.com/news/2026/04/introducing-muse-spark-meta-superintelligence-labs/
+  changes.1.why:
+    - https://about.fb.com/news/2026/04/introducing-muse-spark-meta-superintelligence-labs/
+  changes.2.date:
+    - https://about.fb.com/news/2025/12/bringing-more-real-time-news-and-content-to-meta-ai/
+  changes.2.change:
+    - https://about.fb.com/news/2025/12/bringing-more-real-time-news-and-content-to-meta-ai/
+  changes.2.why:
+    - https://about.fb.com/news/2025/12/bringing-more-real-time-news-and-content-to-meta-ai/
