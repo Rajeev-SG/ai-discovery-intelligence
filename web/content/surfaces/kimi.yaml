@@ -13,7 +13,7 @@ mechanics:
   - label: "When it searches"
     description: "With Auto search on, the default, Kimi decides whether a question needs current retrieval. It can also use image search or open a URL supplied by the user."
   - label: "Where results come from"
-    description: "Moonshot describes using 100+ vetted sources, including news, government, financial and academic sites, plus data plugins whose availability varies by region and plan. Search-based answers include reference links."
+    description: "Moonshot describes using search engines, 100+ vetted sources such as news, government and academic sites, and data plugins whose availability varies by region and plan. Search-based answers include reference links."
   - label: "Crawlers"
     undocumented: true
   - label: "Keeping a page out"
@@ -25,9 +25,9 @@ mechanics:
   - label: "Measurement"
     undocumented: true
 changes:
-  - date: "Dec 2026"
+  - date: "As of Dec 2026"
     change: "Kimi's help page describes search under the + menu, with Auto search by default and 100+ vetted sources."
-    why: "Look for Auto search, not a globe toggle, when testing; check which data plugins your region and plan offer."
+    why: "Check that Auto search is on when testing, and check which data plugins your region and plan offer."
   - date: "Oct 2024"
     change: "Moonshot introduced Exploratory Search, combining real-time retrieval with longer question breakdowns and references."
     why: "Teams can follow the sources used to answer a multi-part product question."
