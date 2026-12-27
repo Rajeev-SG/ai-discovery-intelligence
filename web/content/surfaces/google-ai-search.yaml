@@ -3,8 +3,8 @@ vendor: Google
 region: global
 summary: >-
   AI Overviews summarise selected queries in Google Search. AI Mode gives people a separate place to ask follow-up questions
-  and compare options. Both can run related searches and show links to supporting pages. Pages eligible for a normal
-  Google Search snippet can also be eligible here.
+  and compare options. Both can run related searches and link to supporting pages. Pages must be indexed and
+  snippet-eligible, on a site not excluded from Search generative AI features.
 actions:
   - title: Check that key pages are indexed and eligible for snippets
     description: >-
@@ -18,16 +18,15 @@ actions:
       Exact and phrase match can serve when the query itself expresses direct commercial intent.
   - title: Track organic AI visibility in Search Console
     description: >-
-      Open Search Generative AI performance to see impressions by page, country and device. Use the standard Web report for overall search traffic.
+      Open Search Generative AI performance to see impressions by page, country and device. Use the overall Performance report for all search traffic.
 mechanics:
   - label: When it searches
     description: >-
-      An AI Overview appears when Google judges that a summary would add value to standard results.
+      An AI Overview appears when Google’s systems decide generative AI can be especially helpful.
       People can choose AI Mode to ask a question and continue with follow-ups.
   - label: Where results come from
     description: >-
       Both features can break a question into related searches and find supporting pages for different parts of the answer.
-      The links can differ between AI Overviews and AI Mode.
   - label: Crawlers
     crawlers:
       - userAgent: Googlebot
@@ -36,7 +35,8 @@ mechanics:
   - label: Keeping a page out
     description: >-
       Use `nosnippet` to withhold a Search snippet or `noindex` to remove a page from Search.
-      Allow Googlebot to fetch the page so it can read the directive.
+      Allow Googlebot to fetch the page so it can read the directive. To stay in Search but leave the AI features,
+      use Search Console’s Search generative AI control.
   - label: Shopping
     description: AI Mode can show product cards based on Google’s Shopping Graph.
   - label: Ads
@@ -45,9 +45,12 @@ mechanics:
       Google Ads does not offer exclusive targeting or a separate opt-out for these placements.
   - label: Measurement
     description: >-
-      Search Console has a dedicated organic AI impressions report. Overall organic search traffic remains in the Web report.
+      Search Console has a dedicated organic AI impressions report. They also count in the overall Performance report.
       Paid impressions, clicks and conversions are aggregated in standard Google Ads reporting.
 changes:
+  - date: Aug 2026
+    change: Google rolled out a Search Console control that excludes a site from AI Overviews and AI Mode.
+    why: Check it before planning AI visibility. An excluded site gets no traffic or impressions from these features.
   - date: Aug 2026
     change: Google completed the worldwide rollout of its Search Generative AI performance reports.
     why: Teams can track which URLs appear in Search AI features separately from total Search impressions.
@@ -55,9 +58,27 @@ changes:
     change: Google began rolling out AI Mode in US Search beyond Labs.
     why: Shoppers could enter a dedicated search conversation and follow up on comparisons.
 sources:
-  - title: Google Search Central — AI features and your website
-    url: https://developers.google.com/search/docs/appearance/ai-features
-    checked: 2026-11-17
+  - title: Google Search Central — Optimizing for generative AI features
+    url: https://developers.google.com/search/docs/fundamentals/ai-optimization-guide
+    checked: 2026-12-27
+  - title: Search Console Help — Search generative AI control
+    url: https://support.google.com/webmasters/answer/16908024
+    checked: 2026-12-27
+  - title: Google Search Help — AI Overviews
+    url: https://support.google.com/websearch/answer/14901683
+    checked: 2026-12-27
+  - title: Google Search Central — Snippets and nosnippet
+    url: https://developers.google.com/search/docs/appearance/snippet
+    checked: 2026-12-27
+  - title: Google Search Central — Block indexing with noindex
+    url: https://developers.google.com/search/docs/crawling-indexing/block-indexing
+    checked: 2026-12-27
+  - title: Search Console Help — URL Inspection tool
+    url: https://support.google.com/webmasters/answer/9012289
+    checked: 2026-12-27
+  - title: Google — Common crawlers and user agents
+    url: https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers
+    checked: 2026-12-27
   - title: Google — AI Mode product and place cards
     url: https://blog.google/products-and-platforms/products/search/ai-mode-updates-may-2025/
     checked: 2026-12-27
