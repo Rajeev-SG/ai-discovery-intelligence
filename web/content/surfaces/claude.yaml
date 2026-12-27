@@ -34,13 +34,29 @@ mechanics:
   - label: "Measurement"
     undocumented: true
 changes:
+  - date: "October 30, 2026"
+    change: "Anthropic began recognizing a machine-readable \"no AI training\" signal from site owners; a ClaudeBot rule takes priority for a path."
+    why: "Brands can set a sitewide no-training preference and override it per path with a ClaudeBot rule. Review it apart from search and user-fetch rules."
   - date: "May 2025"
     change: "Claude’s web search became available globally on all Claude plans."
     why: "Cited product comparisons became available to shoppers beyond the original paid US rollout."
 sources:
   - title: "Anthropic — Claude crawler controls"
     url: https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler
-    checked: 2026-11-17
+    checked: 2026-12-27
   - title: "Anthropic — Claude web search"
     url: https://claude.com/resources/articles/web-search
-    checked: 2026-11-17
+    checked: 2026-12-27
+attributions:
+  changes.0.date:
+    - https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler
+  changes.0.change:
+    - https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler
+  changes.0.why:
+    - https://support.claude.com/en/articles/8896518-does-anthropic-crawl-data-from-the-web-and-how-can-site-owners-block-the-crawler
+  changes.1.date:
+    - https://claude.com/resources/articles/web-search
+  changes.1.change:
+    - https://claude.com/resources/articles/web-search
+  changes.1.why:
+    - https://claude.com/resources/articles/web-search
