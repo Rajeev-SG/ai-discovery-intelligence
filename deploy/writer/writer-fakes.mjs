@@ -63,7 +63,9 @@ childProcess.spawnSync = (command, args, options) => {
   if (command === "systemd-run") return claude(options.input);
   if (command === "python3") return ok();
   if (command === "curl") {
-    return scenario.curlExit ? fail(scenario.curlExit, "curl: could not connect") : ok(`${scenario.http ?? 200}\n`);
+    if (scenario.curlExit) return fail(scenario.curlExit, "curl: could not connect");
+    const next = scenario.redirects?.[args.at(-1)];
+    return ok(next ? `301\n${next}` : `${scenario.http ?? 200}\n`);
   }
   if (command === "/usr/sbin/runuser") return gh(args.slice(args.indexOf("/usr/bin/gh") + 1));
   return fail(1, `unexpected command ${command}`);

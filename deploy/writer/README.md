@@ -69,6 +69,12 @@ The proposal never reaches git unless all of these hold:
 - every source URL is public HTTPS and returns 2xx or, on a listed official
   bot-blocking host, 401/403/429. Each hop is DNS-checked and pinned to a
   public address. The link check is separate from Claude fetch attribution;
+- every source URL ends on the page it names. A redirect passes only when the
+  final address has the same host and path, ignoring a trailing slash, a leading
+  language segment (`/en/`, `/en-GB/`) and `hl`, `lang`, `locale` or `utm_` query
+  keys. Otherwise the page is held, naming the source and where it now goes; fix
+  the source list by hand. Redirects made by the page's own script or meta tag,
+  or hidden behind a 401/403/429 first response, are not seen;
 - every new or changed statement appears in the structured `attributions`
   field, and every URL it names was re-fetched in that same call and is dated
   today.

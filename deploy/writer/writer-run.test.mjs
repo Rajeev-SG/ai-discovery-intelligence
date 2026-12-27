@@ -91,6 +91,32 @@ test("a source that answers with an error status holds the page", (t) => {
   assert.match(run.out, /rejected by the gates: source docs\.example\.com: source returned HTTP 404/);
 });
 
+const page = "https://docs.example.com/a";
+
+test("a source that redirects to a different page holds the page and says where it went", (t) => {
+  for (const redirects of [
+    { [page]: "https://docs.example.com/retired" },
+    { [page]: "https://other.example.com/a" },
+    // Judged on the final address, not the first hop.
+    { [page]: "https://docs.example.com/a/", "https://docs.example.com/a/": "https://docs.example.com/b" },
+  ]) {
+    const run = writerRun(t, { redirects });
+    const final = Object.values(redirects).at(-1);
+    assert.equal(run.status, 0, run.out);
+    assert.match(run.out, /adi-writer OK: 0 changed, 1 held \(1 rejected by the gates\)/);
+    assert.ok(run.out.includes(`${page} now redirects to a different page, ${final}`), run.out);
+  }
+});
+
+test("a harmless redirect still passes the link check", (t) => {
+  for (const target of ["https://docs.example.com/a/", "https://docs.example.com/en/a",
+    "https://docs.example.com/en-GB/a/", "https://docs.example.com/a?hl=en"]) {
+    const run = writerRun(t, { redirects: { [page]: target } });
+    assert.equal(run.status, 0, run.out);
+    assert.match(run.out, /adi-writer OK: 1 changed/, target);
+  }
+});
+
 test("a network outage during the link check fails the run", (t) => {
   const run = writerRun(t, { curlExit: 7 });
   assert.equal(run.status, 1, run.out);

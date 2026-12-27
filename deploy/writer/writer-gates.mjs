@@ -34,6 +34,21 @@ export function sourceUrl(value) {
   return url;
 }
 
+// A redirect is harmless only if it ends on the same host and path, ignoring a
+// trailing slash, a leading language segment and language or utm_ query keys.
+// Anything else (another host, including www., or another slug) is another page.
+const language = /^\/(?:ar|de|en|es|fr|it|ja|ko|nl|pl|pt|ru|tr|zh)(?:-(?:[a-z]{2}|419|hans|hant))?(?=\/|$)/i;
+
+function pageKey(value) {
+  const url = new URL(value);
+  for (const key of [...url.searchParams.keys()]) {
+    if (/^(?:hl|lang|locale|utm_\w+)$/i.test(key)) url.searchParams.delete(key);
+  }
+  return `${url.host}${url.pathname.replace(language, "").replace(/\/+$/, "")}?${url.searchParams}`;
+}
+
+export const samePage = (from, to) => pageKey(from) === pageKey(to);
+
 const botBlockingHosts = new Set([
   "help.openai.com", "openai.com", "perplexity.ai", "www.perplexity.ai", "x.ai",
 ]);
