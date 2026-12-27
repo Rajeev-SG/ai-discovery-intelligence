@@ -69,16 +69,16 @@ changes:
 sources:
   - title: OpenAI — Overview of OpenAI crawlers
     url: https://developers.openai.com/api/docs/bots
-    checked: 2026-11-17
+    checked: 2026-12-27
   - title: OpenAI Help — Publishers and developers FAQ
     url: https://help.openai.com/en/articles/12627856
     checked: 2026-11-17
   - title: OpenAI — ChatGPT merchants
     url: https://chatgpt.com/merchants/
-    checked: 2026-11-17
+    checked: 2026-12-27
   - title: OpenAI Help — Ads in ChatGPT
     url: https://help.openai.com/en/articles/20001047-ads-in-chatgpt
-    checked: 2026-11-17
+    checked: 2026-12-27
   - title: OpenAI — ChatGPT Ads expands to 26 new countries
     url: https://openai.com/index/chatgpt-ads-expands-26-new-countries/
-    checked: 2026-11-17
+    checked: 2026-12-27
