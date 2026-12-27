@@ -1,7 +1,7 @@
 name: "Alexa for Shopping (formerly Rufus)"
 vendor: "Amazon"
 region: "Amazon stores"
-summary: "Amazon combined Rufus with Alexa+ to create Alexa for Shopping. Buyers can ask questions in the main Amazon search bar, compare products and check price history."
+summary: "Amazon combined Rufus with Alexa+ to create Alexa for Shopping. Buyers can ask questions in the main Amazon search bar, compare products and check price history. Amazon lists 13 countries with full availability and a beta in the United Arab Emirates and Turkey."
 actions:
   - title: "Check the response from your product page"
     description: "Open Alexa for Shopping from an Amazon listing. Ask about a differentiating feature or compatibility constraint and compare the answer with the detail page, customer reviews and Q&A."
@@ -25,6 +25,9 @@ mechanics:
   - label: "Measurement"
     undocumented: true
 changes:
+  - date: "Nov 2026"
+    change: "Amazon updated Alexa for Shopping to list 13 countries with full availability and a beta in the UAE and Turkey."
+    why: "Check which of your markets are covered. In beta markets, test answers about your products before relying on them."
   - date: "May 2026"
     change: "Amazon combined Rufus and Alexa+ as Alexa for Shopping."
     why: "Shoppers can ask about products from the main Amazon search bar as well as in the dedicated chat."
@@ -34,10 +37,34 @@ changes:
 sources:
   - title: "Amazon — Alexa for Shopping launch and features"
     url: https://www.aboutamazon.com/news/retail/alexa-for-shopping-ai-assistant
-    checked: 2026-11-17
+    checked: 2026-12-27
   - title: "Amazon — How Rufus answers shopping questions"
     url: https://www.aboutamazon.com/news/retail/amazon-rufus
-    checked: 2026-11-17
+    checked: 2026-12-27
   - title: "Amazon — Sponsored Product and Brand prompts"
     url: https://www.aboutamazon.com/news/company-news/andy-jassy-amazon-ads-q1-2026-earnings
-    checked: 2026-11-17
+    checked: 2026-12-27
+attributions:
+  summary:
+    - https://www.aboutamazon.com/news/retail/alexa-for-shopping-ai-assistant
+  changes.0.date:
+    - https://www.aboutamazon.com/news/retail/alexa-for-shopping-ai-assistant
+  changes.0.change:
+    - https://www.aboutamazon.com/news/retail/alexa-for-shopping-ai-assistant
+  changes.0.why:
+    - https://www.aboutamazon.com/news/retail/alexa-for-shopping-ai-assistant
+  changes.1.date:
+    - https://www.aboutamazon.com/news/retail/alexa-for-shopping-ai-assistant
+    - https://www.aboutamazon.com/news/retail/amazon-rufus
+  changes.1.change:
+    - https://www.aboutamazon.com/news/retail/alexa-for-shopping-ai-assistant
+    - https://www.aboutamazon.com/news/retail/amazon-rufus
+  changes.1.why:
+    - https://www.aboutamazon.com/news/retail/alexa-for-shopping-ai-assistant
+    - https://www.aboutamazon.com/news/retail/amazon-rufus
+  changes.2.date:
+    - https://www.aboutamazon.com/news/company-news/andy-jassy-amazon-ads-q1-2026-earnings
+  changes.2.change:
+    - https://www.aboutamazon.com/news/company-news/andy-jassy-amazon-ads-q1-2026-earnings
+  changes.2.why:
+    - https://www.aboutamazon.com/news/company-news/andy-jassy-amazon-ads-q1-2026-earnings
