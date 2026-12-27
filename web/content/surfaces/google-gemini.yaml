@@ -28,19 +28,53 @@ mechanics:
   - label: "Measurement"
     undocumented: true
 changes:
+  - date: "As of Dec 2026"
+    change: "Google's Gemini shopping help lists 21 supported countries and regions, including the US. The UK is not listed."
+    why: "Check that your market is listed before planning Gemini shopping work."
+  - date: "As of Dec 2026"
+    change: "Google says UCP onboarding in Merchant Center is rolling out gradually in the US, with Australia and Canada to follow in 2027."
+    why: "US retailers should complete the technical work in the UCP developer guide, then submit the interest form."
+  - date: "Oct 2026"
+    change: "Google says it intends to support a shared machine-readable training preference signal in early 2027."
+    why: "Keep current Google-Extended rules and plan a robots.txt review when the signal ships."
   - date: "2026"
     change: "Google published Merchant Center onboarding for UCP checkout on Search and Gemini."
     why: "Retailers can check eligibility and set up checkout from Merchant Center."
 sources:
   - title: "Google Gemini Help — Related sources"
     url: https://support.google.com/gemini/answer/14143489
-    checked: 2026-11-17
+    checked: 2026-12-27
   - title: "Google Gemini Help — Shopping in Gemini Apps"
     url: https://support.google.com/gemini/answer/16730149
-    checked: 2026-11-17
+    checked: 2026-12-27
   - title: "Google for Developers — Common crawlers and Google-Extended"
     url: https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers
-    checked: 2026-11-17
+    checked: 2026-12-27
   - title: "Google Merchant Center — UCP integration hub"
     url: https://support.google.com/merchants/answer/16992327
-    checked: 2026-11-17
+    checked: 2026-12-27
+attributions:
+  changes.0.date:
+    - https://support.google.com/gemini/answer/16730149
+  changes.0.change:
+    - https://support.google.com/gemini/answer/16730149
+  changes.0.why:
+    - https://support.google.com/gemini/answer/16730149
+  changes.1.date:
+    - https://support.google.com/merchants/answer/16992327
+  changes.1.change:
+    - https://support.google.com/merchants/answer/16992327
+  changes.1.why:
+    - https://support.google.com/merchants/answer/16992327
+  changes.2.date:
+    - https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers
+  changes.2.change:
+    - https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers
+  changes.2.why:
+    - https://developers.google.com/crawling/docs/crawlers-fetchers/google-common-crawlers
+  changes.3.date:
+    - https://support.google.com/merchants/answer/16992327
+  changes.3.change:
+    - https://support.google.com/merchants/answer/16992327
+  changes.3.why:
+    - https://support.google.com/merchants/answer/16992327
